@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#142d4e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Handball Coach">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>Handball Coach</title>
+</head>
+<body>
+<header class="top">
+  <div><div class="eyebrow">TRAININGSPLANUNG</div><h1>Handball Coach</h1></div>
+  <button id="installHint" class="quiet">iPhone installieren</button>
+</header>
+<nav class="tabs" aria-label="Hauptnavigation">
+  <button class="tab active" data-tab="plan">Trainingsplan</button>
+  <button class="tab" data-tab="library">Übungen</button>
+  <button class="tab" data-tab="editor">Taktikeditor</button>
+  <button class="tab" data-tab="backup">Daten</button>
+</nav>
+<main>
+<section id="plan" class="pane active">
+  <div class="section-head"><div><div class="eyebrow">DEIN TEAM</div><h2>Trainingsübersicht</h2></div><button class="primary" id="addWeek">+ Woche</button></div>
+  <p class="muted">Montag: gemeinsam mit der D-Jugend, technisch und spielnah angepasst. Mittwoch: B-Jugend intensiv, positions- und wettkampfspezifisch.</p>
+  <div id="weekList"></div>
+</section>
+<section id="library" class="pane">
+  <div class="section-head"><div><div class="eyebrow">SAMMLUNG</div><h2>Übungsbibliothek</h2></div><button class="primary" id="newExercise">+ Übung</button></div>
+  <input id="exerciseSearch" class="search" placeholder="Übungen durchsuchen …">
+  <div id="exerciseList"></div>
+</section>
+<section id="editor" class="pane">
+  <div class="section-head"><div><div class="eyebrow">VISUELL PLANEN</div><h2>Taktikeditor</h2></div><button class="primary" id="saveDiagram">Speichern</button></div>
+  <p class="muted">Element auswählen und auf das Feld tippen. Elemente lassen sich mit dem Finger verschieben. Für Lauf- und Passwege zuerst „Pfeil“ wählen, dann Start- und Endpunkt antippen.</p>
+  <div class="toolbar">
+    <button class="tool selected" data-tool="select">Bewegen</button>
+    <button class="tool" data-tool="attack">Angriff</button>
+    <button class="tool" data-tool="defense">Abwehr</button>
+    <button class="tool" data-tool="ball">Ball</button>
+    <button class="tool" data-tool="cone">Hütchen</button>
+    <button class="tool" data-tool="run">Laufweg</button>
+    <button class="tool" data-tool="pass">Pass</button>
+    <button class="tool danger" data-tool="erase">Löschen</button>
+  </div>
+  <div class="diagram-wrap"><svg id="court" viewBox="0 0 600 400" role="img" aria-label="Handballfeld zum Zeichnen">
+    <defs><marker id="arrowRun" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#f59e0b" stroke-width="1.5"/></marker><marker id="arrowPass" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#38bdf8" stroke-width="1.5"/></marker></defs>
+    <rect x="3" y="3" width="594" height="394" rx="8" fill="#287c55" stroke="#fff" stroke-width="3"/>
+    <g fill="none" stroke="#fff" stroke-width="2.5">
+      <line x1="300" y1="3" x2="300" y2="397"/><circle cx="300" cy="200" r="5"/>
+      <rect x="3" y="125" width="42" height="150"/><rect x="555" y="125" width="42" height="150"/>
+      <path d="M45 105 Q150 200 45 295 M555 105 Q450 200 555 295" stroke-dasharray="7 5"/>
+      <path d="M45 145 Q115 200 45 255 M555 145 Q485 200 555 255" stroke-width="1.5"/>
+      <line x1="3" y1="180" x2="15" y2="180"/><line x1="3" y1="220" x2="15" y2="220"/>
+      <line x1="585" y1="180" x2="597" y2="180"/><line x1="585" y1="220" x2="597" y2="220"/>
+    </g>
+    <g id="drawing"></g>
+  </svg></div>
+  <div class="editor-bottom">
+    <input id="diagramName" placeholder="Name der Taktik / Übung" value="Neue Taktik">
+    <button id="clearDiagram" class="quiet">Feld leeren</button>
+  </div>
+  <div class="saved-diagrams"><h3>Gespeicherte Zeichnungen</h3><div id="diagramList"></div></div>
+</section>
+<section id="backup" class="pane">
+  <div class="eyebrow">DEINE DATEN</div><h2>Sichern & übertragen</h2>
+  <p>Alle Änderungen werden auf diesem iPhone in deinem Browser gespeichert. Erstelle regelmäßig eine Sicherung, damit deine Pläne bei einem Geräte- oder Browserwechsel nicht verloren gehen.</p>
+  <div class="backup-actions"><button class="primary" id="exportData">Sicherung exportieren</button><label class="file-button">Sicherung importieren<input type="file" id="importData" accept="application/json"></label></div>
+  <p class="muted small">Die App benötigt beim ersten Aufruf eine Internetverbindung. Nach dem Laden kann sie bei korrekter Installation offline genutzt werden. Die Daten bleiben lokal auf diesem Gerät.</p>
+  <button id="resetData" class="danger-outline">Alle App-Daten zurücksetzen</button>
+</section>
+</main>
+<dialog id="editDialog">
+  <form method="dialog" id="exerciseForm">
+    <div class="dialog-head"><h2 id="dialogTitle">Übung bearbeiten</h2><button class="quiet" value="cancel" aria-label="Schließen">✕</button></div>
+    <input type="hidden" id="exId">
+    <label>Name<input id="exName" required placeholder="z. B. Stoßen und Kreuzen"></label>
+    <div class="two"><label>Dauer (Min.)<input id="exDuration" type="number" min="1" value="12"></label><label>Niveau<select id="exLevel"><option>Basis</option><option>Fortgeschritten</option><option>Profi</option><option>Differenziert</option></select></label></div>
+    <label>Schwerpunkt<input id="exFocus" placeholder="z. B. Rückraum / Entscheidungsverhalten"></label>
+    <label>Organisation & Ablauf<textarea id="exDescription" rows="4" placeholder="Aufbau, Ablauf, Coachingpunkte …"></textarea></label>
+    <label>Variation für stärkere Spielerinnen<textarea id="exAdvanced" rows="3" placeholder="Zusatzdruck, Anschlussaktion, Entscheidungsoption …"></textarea></label>
+    <label>Positionen<input id="exPositions" placeholder="RL, RM, RR, Außen, Kreis, TW"></label>
+    <div class="dialog-actions"><button type="button" class="danger-outline" id="deleteExercise">Löschen</button><button class="primary" id="saveExercise" value="default">Speichern</button></div>
+  </form>
+</dialog>
+<dialog id="sessionDialog">
+  <form method="dialog" id="sessionForm">
+    <div class="dialog-head"><h2>Trainingseinheit</h2><button class="quiet" value="cancel">✕</button></div>
+    <input type="hidden" id="sessionWeek"><input type="hidden" id="sessionDay">
+    <label>Titel<input id="sessionTitle" required></label>
+    <label>Ziel & Inhalt<textarea id="sessionNotes" rows="4"></textarea></label>
+    <label>Übungen zuordnen<select id="sessionExercise"></select></label>
+    <button class="primary" id="attachExercise" value="default">Übung hinzufügen</button>
+    <div id="sessionExercises"></div>
+    <button class="primary" id="saveSession" value="default">Einheit speichern</button>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>
